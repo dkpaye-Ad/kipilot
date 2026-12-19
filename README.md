@@ -8,7 +8,7 @@ Affiche la liste avec le compte à 100 % (ou plus) utilisé en rouge.
 Sélectionne automatiquement le compte le moins utilisé.
 Bascule Copilot CLI sur ce compte en modifiant lastLoggedInUser dans config.json.
 Relance copilot --resume sur la session en cours.
-Pourquoi
+
 
 Copilot CLI permet de connecter plusieurs comptes GitHub (/user list, /user switch), mais la bascule entre comptes se fait via un menu interactif, impossible à automatiser proprement. Ce script modifie directement le fichier de configuration pour changer le compte actif sans passer par la TUI.
 

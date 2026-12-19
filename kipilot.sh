@@ -5,7 +5,25 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 NC='\033[0m'
 
-CONFIG="/root/.copilot/config.json"
+# --- Détection automatique du fichier config.json ---
+find_config() {
+  if [[ -n "${COPILOT_HOME:-}" && -f "${COPILOT_HOME}/config.json" ]]; then
+    echo "${COPILOT_HOME}/config.json"; return 0
+  fi
+  if [[ -f "$HOME/.copilot/config.json" ]]; then
+    echo "$HOME/.copilot/config.json"; return 0
+  fi
+  local f
+  for f in /root/.copilot/config.json /home/*/.copilot/config.json; do
+    [[ -f "$f" ]] && { echo "$f"; return 0; }
+  done
+  f=$(find / -xdev -maxdepth 6 -path "*/.copilot/config.json" 2>/dev/null | head -n1)
+  [[ -n "$f" ]] && { echo "$f"; return 0; }
+  return 1
+}
+
+CONFIG=$(find_config) || { echo "Aucun fichier .copilot/config.json trouvé sur cette machine." >&2; exit 1; }
+echo "Fichier config détecté : $CONFIG" >&2
 
 LOGINS=$(grep -v '^\s*//' "$CONFIG" | jq -r '.authTokens // {} | keys[]' 2>/dev/null \
   | sed 's#^https://github.com:##; s#:github$##' | sort -u)
